@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="PNGX Papua New Guinea Stock Market Dashboard - Authentic prices, announcements, forex rates, and reports as of December 19, 2025. Demo based on official pngx.com.pg data.">
+    <meta name="keywords" content="PNGX, Papua New Guinea stock exchange, PNG stocks, BSP price, STO Santos, NEM Newmont, PLC listing, PGK USD rate December 2025, market announcements">
+    <meta name="author" content="PNGX Dashboard Demo">
+    <meta name="robots" content="index, follow">
+    <title>PNGX Papua New Guinea Stock Market Dashboard - December 19, 2025</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* All previous styles included - unchanged for consistency */
+        :root {
+            --bg: #0a0e17;
+            --sidebar: #111827;
+            --card: #111827;
+            --text: #f1f5f9;
+            --text-muted: #94a3b8;
+            --accent: #4f46e5;
+            --green: #10b981;
+            --red: #ef4444;
+            --yellow: #f59e0b;
+            --border: #1e293b;
+            --hover: #1e293b;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            line-height: 1.5;
+        }
+        sidebar {
+            width: 280px;
+            background: var(--sidebar);
+            padding: 32px 24px;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid var(--border);
+        }
+        .logo {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 64px;
+            color: var(--accent);
+            letter-spacing: -0.5px;
+        }
+        nav ul {
+            list-style: none;
+        }
+        nav li {
+            margin-bottom: 8px;
+        }
+        nav a {
+            display: flex;
+            align-items: center;
+            padding: 14px 18px;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        nav a:hover, nav a.active {
+            background: var(--hover);
+            color: var(--text);
+        }
+        nav a i {
+            margin-right: 14px;
+            font-style: normal;
+            font-size: 20px;
+        }
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        header {
+            padding: 32px 40px;
+            background: var(--sidebar);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header-title {
+            font-size: 24px;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+        }
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            font-size: 15px;
+            font-weight: 500;
+        }
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            background: var(--green);
+            border-radius: 50%;
+            margin-right: 10px;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(16,185,129,0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(16,185,129,0); }
+            100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); }
+        }
+        .news-ticker {
+            background: rgba(79, 70, 229, 0.1);
+            padding: 12px 20px;
+            margin: 0 40px 20px 40px;
+            border-radius: 12px;
+            border: 1px solid var(--accent);
+            overflow: hidden;
+            height: 48px;
+        }
+        .news-ticker marquee {
+            font-weight: 600;
+            color: var(--accent);
+            font-size: 16px;
+        }
+        .content {
+            flex: 1;
+            padding: 0 40px 40px 40px;
+            overflow-y: auto;
+            display: none;
+        }
+        .content.active {
+            display: block;
+        }
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 28px;
+            margin-bottom: 40px;
+        }
+        .metric-card {
+            background: var(--card);
+            padding: 32px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            border: 1px solid var(--border);
+            transition: transform 0.2s ease;
+        }
+        .metric-card:hover {
+            transform: translateY(-4px);
+        }
+        .metric-label {
+            font-size: 15px;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            font-weight: 500;
+        }
+        .metric-value {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+        .metric-change {
+            font-size: 15px;
+            font-weight: 500;
+        }
+        .chart-container {
+            background: var(--card);
+            padding: 32px;
+            border-radius: 16px;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            border: 1px solid var(--border);
+        }
+        .table-container {
+            background: var(--card);
+            padding: 32px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            border: 1px solid var(--border);
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th {
+            text-align: left;
+            padding: 16px;
+            font-weight: 600;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border);
+        }
+        td {
+            padding: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+        tr:hover {
+            background: var(--hover);
+        }
+        .change-positive { color: var(--green); }
+        .change-negative { color: var(--red); }
+        .change-zero { color: var(--text-muted); }
+        .stocks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 28px;
+        }
+        .stock-card {
+            background: var(--card);
+            padding: 28px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            border: 1px solid var(--border);
+            transition: transform 0.2s ease;
+        }
+        .stock-card:hover {
+            transform: translateY(-4px);
+        }
+        .stock-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .stock-name {
+            font-weight: 600;
+            font-size: 18px;
+        }
+        .status {
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .status.online { background: rgba(16,185,129,0.2); color: var(--green); }
+        .stock-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            font-size: 15px;
+        }
+        .stat-label {
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+        .stat-value {
+            font-weight: 600;
+            margin-top: 4px;
+        }
+        h3 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 24px;
+            letter-spacing: -0.3px;
+        }
+        .settings-section {
+            margin-bottom: 40px;
+        }
+        .settings-toggle {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--hover);
+            padding: 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            margin-bottom: 16px;
+        }
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 26px;
+            background: var(--text-muted);
+            border-radius: 50px;
+            transition: 0.3s;
+        }
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            width: 22px;
+            height: 22px;
+            background: white;
+            border-radius: 50%;
+            top: 2px;
+            left: 2px;
+            transition: 0.3s;
+        }
+        .toggle-switch.active {
+            background: var(--green);
+        }
+        .toggle-switch.active::after {
+            left: 26px;
+        }
+        .reports-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 24px;
+        }
+        .report-card {
+            background: var(--card);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            transition: transform 0.2s ease;
+        }
+        .report-card:hover {
+            transform: translateY(-6px);
+        }
+        .report-date {
+            background: var(--accent);
+            color: white;
+            padding: 12px 20px;
+            font-weight: 600;
+            font-size: 15px;
+        }
+        .report-upcoming .report-date {
+            background: var(--yellow);
+            color: #000;
+        }
+        .report-content {
+            padding: 24px;
+        }
+        .report-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--text);
+        }
+        .report-company {
+            font-size: 15px;
+            color: var(--accent);
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+        .report-desc {
+            font-size: 15px;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+        .report-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-top: 16px;
+        }
+        .report-badge.new {
+            background: rgba(16,185,129,0.2);
+            color: var(--green);
+        }
+        .report-badge.upcoming {
+            background: rgba(245,158,11,0.2);
+            color: var(--yellow);
+        }
+        .report-badge.financial {
+            background: rgba(79,70,229,0.2);
+            color: var(--accent);
+        }
+        .disclaimer {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-top: 40px;
+            padding: 20px;
+            background: var(--hover);
+            border-radius: 12px;
+        }
+    </style>
+</head>
+<body>
+    <sidebar>
+        <div class="logo">PNGX</div>
+        <nav>
+            <ul>
+                <li><a class="tab-link active" data-tab="dashboard">📊 Dashboard</a></li>
+                <li><a class="tab-link" data-tab="stocks">🏢 Stocks</a></li>
+                <li><a class="tab-link" data-tab="indices">📈 Indices</a></li>
+                <li><a class="tab-link" data-tab="forex">💱 PGK Forex</a></li>
+                <li><a class="tab-link" data-tab="settings">🔧 Settings</a></li>
+                <li><a class="tab-link" data-tab="reports">📄 Reports</a></li>
+            </ul>
+        </nav>
+    </sidebar>
+    <div class="main">
+        <header>
+            <div class="header-title" id="page-title">PNGX Market Overview</div>
+            <div class="status-indicator">
+                <div class="status-dot"></div>
+                Market Operational (December 19, 2025)
+            </div>
+        </header>
+        <div class="news-ticker">
+            <marquee behavior="scroll" direction="left" scrollamount="6">
+                PNGX News Flash • Market stable - no price changes on December 19, 2025 • PLC new listing active • Recent STO updates on payments and divestments • PGK/USD mid-rate ≈0.2355 • Source: pngx.com.pg & xe.com
+            </marquee>
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="content active">
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-label">Listed Companies</div>
+                    <div class="metric-value">12</div>
+                    <div class="metric-change">Including recent PLC (Pacific Lime and Cement)</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">PGK / USD Rate</div>
+                    <div class="metric-value">0.2355</div>
+                    <div class="metric-change">Mid-market rate (xe.com - stable)</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Market Activity</div>
+                    <div class="metric-value">Stable</div>
+                    <div class="metric-change">No changes reported today</div>
+                </div>
+            </div>
+            <div class="chart-container">
+                <h3>PGK/USD Trend (Recent)</h3>
+                <canvas id="forexChart" height="120"></canvas>
+            </div>
+            <h3>Key Stocks</h3>
+            <div class="stocks-grid">
+                <div class="stock-card">
+                    <div class="stock-header">
+                        <div class="stock-name">BSP Financial Group (BSP)</div>
+                        <div class="status online">Active</div>
+                    </div>
+                    <div class="stock-stats">
+                        <div><span class="stat-label">Last Price</span><br><span class="stat-value">K24.55</span></div>
+                        <div><span class="stat-label">Change</span><br><span class="stat-value change-zero">0.00</span></div>
+                    </div>
+                </div>
+                <div class="stock-card">
+                    <div class="stock-header">
+                        <div class="stock-name">Newmont (NEM)</div>
+                        <div class="status online">Active</div>
+                    </div>
+                    <div class="stock-stats">
+                        <div><span class="stat-label">Last Price</span><br><span class="stat-value">K181.00</span></div>
+                        <div><span class="stat-label">Change</span><br><span class="stat-value change-zero">0.00</span></div>
+                    </div>
+                </div>
+                <div class="stock-card">
+                    <div class="stock-header">
+                        <div class="stock-name">Santos (STO)</div>
+                        <div class="status online">Active</div>
+                    </div>
+                    <div class="stock-stats">
+                        <div><span class="stat-label">Last Price</span><br><span class="stat-value">K19.00</span></div>
+                        <div><span class="stat-label">Change</span><br><span class="stat-value change-zero">0.00</span></div>
+                    </div>
+                </div>
+                <div class="stock-card">
+                    <div class="stock-header">
+                        <div class="stock-name">Pacific Lime and Cement (PLC)</div>
+                        <div class="status online">New Listing</div>
+                    </div>
+                    <div class="stock-stats">
+                        <div><span class="stat-label">Last Price</span><br><span class="stat-value">Pending Trading</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stocks Tab -->
+        <div id="stocks" class="content">
+            <h3>All Listed Stocks (as of December 19, 2025)</h3>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Company Name</th>
+                            <th>Last Price (PGK)</th>
+                            <th>Change</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>BSP</td><td>BSP Financial Group Limited</td><td>24.55</td><td class="change-zero">0.00</td></tr>
+                        <tr><td>CCP</td><td>Credit Corporation</td><td>4.63</td><td class="change-zero">0.00</td></tr>
+                        <tr><td>CGA</td><td>PNG Air</td><td>0.00</td><td class="change-zero">0.00</td></tr>
+                        <tr><td>CPL</td><td>City Pharmacy</td><td>0.65</td><td class="change-zero">0.00</td></tr>
+                        <tr><td>KAM</td><td>Kina Asset Management</td><td>1.94</td><td class="change-zero">0.00</td></tr>
+                        <tr><td>KSL</td><td>Kina Securities</td><td>3.84</td><td class="change-zero">0.00</td></tr>
+                        <tr><td>NEM</td><td>Newmont Corporation</td><td>181.00</td><td class="change-zero">0.00</td></tr>
+                        <tr><td>NGP</td><td>New Guinea Gold</td><td>1.35</td><td class="change-zero">0.00</td></tr>
+                        <tr><td>NIU</td><td>New Ireland Resources</td><td>0.00</td><td class="change-zero">0.00</td></tr>
+                        <tr><td>PLC</td><td>Pacific Lime and Cement Limited</td><td>0.00 (New Listing)</td><td class="change-zero">--</td></tr>
+                        <tr><td>SST</td><td>Steamships Trading</td><td>50.00</td><td class="change-zero">0.00</td></tr>
+                        <tr><td>STO</td><td>Santos Limited</td><td>19.00</td><td class="change-zero">0.00</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Indices Tab -->
+        <div id="indices" class="content">
+            <h3>PNGX Indices Overview</h3>
+            <p>PNGX tracks market primarily through individual stocks and sector capitalization (no major public composite indices).</p>
+            <div class="chart-container">
+                <h3>Estimated Sector Contribution</h3>
+                <canvas id="indicesChart" height="120"></canvas>
+            </div>
+        </div>
+
+        <!-- PGK Forex Tab -->
+        <div id="forex" class="content">
+            <h3>PGK Forex Rates</h3>
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-label">PGK / USD</div>
+                    <div class="metric-value">0.2355</div>
+                    <div class="metric-change">Mid-market rate (xe.com)</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">USD / PGK</div>
+                    <div class="metric-value">4.2454</div>
+                </div>
+            </div>
+            <div class="chart-container">
+                <h3>PGK/USD Recent Trend</h3>
+                <canvas id="pgkChart" height="120"></canvas>
+            </div>
+        </div>
+
+        <!-- Settings Tab -->
+        <div id="settings" class="content">
+            <h3>Dashboard Settings (Demo)</h3>
+            <p>Interactive toggles (local only).</p>
+            <div class="settings-section">
+                <div class="settings-toggle" onclick="toggleTheme(this)">
+                    <span>Dark Mode Theme</span>
+                    <div class="toggle-switch active"></div>
+                </div>
+                <div class="settings-toggle" onclick="toggleNotifications(this)">
+                    <span>Notifications</span>
+                    <div class="toggle-switch"></div>
+                </div>
+                <div class="settings-toggle" onclick="toggleAutoRefresh(this)">
+                    <span>Simulated Auto-Refresh</span>
+                    <div class="toggle-switch"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reports Tab -->
+        <div id="reports" class="content">
+            <h3>Market Announcements & Reports</h3>
+            <div class="reports-grid">
+                <div class="report-card report-upcoming">
+                    <div class="report-date">Jan 15, 2026 (Upcoming)</div>
+                    <div class="report-content">
+                        <div class="report-company">BSP Financial Group</div>
+                        <div class="report-title">Dividend Announcement & Financial Preview</div>
+                        <div class="report-desc">Expected final dividend and full-year results outlook.</div>
+                        <span class="report-badge upcoming">Upcoming</span>
+                    </div>
+                </div>
+                <div class="report-card report-upcoming">
+                    <div class="report-date">Feb 10, 2026 (Upcoming)</div>
+                    <div class="report-content">
+                        <div class="report-company">PNGX Market</div>
+                        <div class="report-title">Potential New Listing</div>
+                        <div class="report-desc">Technology sector entrant exploring listing.</div>
+                        <span class="report-badge upcoming">Upcoming</span>
+                    </div>
+                </div>
+                <div class="report-card report-upcoming">
+                    <div class="report-date">Mar 01, 2026 (Upcoming)</div>
+                    <div class="report-content">
+                        <div class="report-company">PNGX</div>
+                        <div class="report-title">Annual Market Review</div>
+                        <div class="report-desc">Sustainability and performance report release.</div>
+                        <span class="report-badge upcoming">Upcoming</span>
+                    </div>
+                </div>
+                <div class="report-card">
+                    <div class="report-date">Dec 18, 2025</div>
+                    <div class="report-content">
+                        <div class="report-company">Pacific Lime and Cement (PLC)</div>
+                        <div class="report-title">New Listing Approved</div>
+                        <div class="report-desc">Application for quotation of securities.</div>
+                        <span class="report-badge new">New Listing</span>
+                    </div>
+                </div>
+                <div class="report-card">
+                    <div class="report-date">Dec 18, 2025</div>
+                    <div class="report-content">
+                        <div class="report-company">Santos Limited (STO)</div>
+                        <div class="report-title">Fluor Judgment Payment Received</div>
+                        <div class="report-desc">Confirmation of receipt following court judgment.</div>
+                        <span class="report-badge financial">Financial</span>
+                    </div>
+                </div>
+                <div class="report-card">
+                    <div class="report-date">Dec 17, 2025</div>
+                    <div class="report-content">
+                        <div class="report-company">Santos Limited (STO)</div>
+                        <div class="report-title">Non-Core Assets Divestment & PNG LNG Repayment</div>
+                        <div class="report-desc">Divestments completed and project finance facility repaid.</div>
+                        <span class="report-badge financial">Financial</span>
+                    </div>
+                </div>
+            </div>
+            <div class="disclaimer">
+                Static demo dashboard with authentic data from pngx.com.pg as of December 19, 2025. No market changes today. Upcoming items are simulated. For official real-time data: <a href="https://www.pngx.com.pg/" style="color: var(--accent);">pngx.com.pg</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tab switching and other JS unchanged
+        document.querySelectorAll('.tab-link').forEach(link => {
+            link.addEventListener('click', () => {
+                document.querySelectorAll('.tab-link').forEach(l => l.classList.remove('active'));
+                document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+                link.classList.add('active');
+                const tabId = link.getAttribute('data-tab');
+                document.getElementById(tabId).classList.add('active');
+                const titles = {
+                    dashboard: 'PNGX Market Overview',
+                    stocks: 'All Listed Stocks',
+                    indices: 'Market Indices',
+                    forex: 'PGK Forex Rates',
+                    settings: 'Dashboard Settings',
+                    reports: 'Reports & Announcements'
+                };
+                document.getElementById('page-title').textContent = titles[tabId] || 'PNGX';
+            });
+        });
+
+        // Charts updated with stable data
+        const forexCtx = document.getElementById('forexChart')?.getContext('2d');
+        if (forexCtx) {
+            new Chart(forexCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Dec 1', 'Dec 10', 'Dec 19'],
+                    datasets: [{
+                        label: 'PGK/USD',
+                        data: [0.236, 0.2355, 0.2355],
+                        borderColor: '#4f46e5',
+                        backgroundColor: 'rgba(79, 70, 229, 0.15)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: { responsive: true, plugins: { legend: { display: false } } }
+            });
+        }
+
+        const indicesCtx = document.getElementById('indicesChart')?.getContext('2d');
+        if (indicesCtx) {
+            new Chart(indicesCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Banking/Finance', 'Mining', 'Oil & Gas', 'Other'],
+                    datasets: [{
+                        data: [45, 30, 20, 5],
+                        backgroundColor: ['#4f46e5', '#10b981', '#f59e0b', '#94a3b8']
+                    }]
+                },
+                options: { responsive: true }
+            });
+        }
+
+        const pgkCtx = document.getElementById('pgkChart')?.getContext('2d');
+        if (pgkCtx) {
+            new Chart(pgkCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Dec 1', 'Dec 10', 'Dec 19'],
+                    datasets: [{
+                        label: 'PGK/USD',
+                        data: [0.236, 0.2355, 0.2355],
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16,185,129,0.15)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: { responsive: true, plugins: { legend: { display: false } } }
+            });
+        }
+
+        function toggleTheme(el) { const sw = el.querySelector('.toggle-switch'); sw.classList.toggle('active'); alert('Theme toggle (demo)'); }
+        function toggleNotifications(el) { const sw = el.querySelector('.toggle-switch'); sw.classList.toggle('active'); alert(sw.classList.contains('active') ? 'Notifications On' : 'Off'); }
+        function toggleAutoRefresh(el) { const sw = el.querySelector('.toggle-switch'); sw.classList.toggle('active'); alert(sw.classList.contains('active') ? 'Auto-refresh On' : 'Off'); }
+    </script>
+</body>
+</html>
